@@ -14,6 +14,7 @@ export default function Home() {
   const [uploadedFiles, setUploadedFiles] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
   const [userName, setUserName] = useState("");
+  const [selected, setSelected] = useState("todos");
 
   const handleChange = async (event) => {
     try {
@@ -66,6 +67,22 @@ export default function Home() {
       });
   }, [router]);
 
+  useEffect(() => {
+    const filteredData = uploadedFiles;
+
+    if (selected && selected !== "todos") {
+      filteredData.filter((item) => {
+        const ext = item.fileName.split(".").pop()?.toLowerCase();
+        console.log(ext)
+        console.log(selected)
+        return ext === selected;
+      });
+    }
+    console.log(filteredData)
+
+    setUploadedFiles(filteredData);
+  }, [selected])
+
   return (
     <main className="flex h-screen flex-col bg-gray-50">
       {/* Header */}
@@ -88,7 +105,17 @@ export default function Home() {
       <div className="flex-1 p-8 overflow-y-auto">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-2xl font-semibold text-gray-800 mb-6">Meus Arquivos</h2>
-          
+            <div className="bg-white border-2 border-blue-300 rounded-xl p-2 my-4 flex flex-col gap-2 w-full max-w-sm shadow-sm">
+              <select
+                value={selected}
+                onChange={(e) => setSelected(e.target.value)}
+              >
+                <option value="todos">Todos</option>
+                <option value="pdf">PDF</option>
+                <option value="png">PNG</option>
+                <option value="docx">DOCX</option>
+              </select>
+            </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
             {/* Upload em progresso */}
             {files.map((file) => (
